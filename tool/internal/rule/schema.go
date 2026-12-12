@@ -188,3 +188,24 @@ func allModifiers() []modifier {
 		modifierWrapLiteral,
 	}
 }
+
+// whereKeyNames returns the keys allowed inside where, for suggestions.
+// target and version are selectors too, but they belong at the top level.
+func whereKeyNames() []string {
+	names := make([]string, 0, len(allSelectors()))
+	for _, s := range allSelectors() {
+		if s != selectorTarget && s != selectorVersion {
+			names = append(names, string(s))
+		}
+	}
+	return names
+}
+
+// modifierNames returns every do modifier name, for suggestions.
+func modifierNames() []string {
+	names := make([]string, 0, len(allModifiers()))
+	for _, m := range allModifiers() {
+		names = append(names, string(m))
+	}
+	return names
+}

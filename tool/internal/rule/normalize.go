@@ -123,7 +123,7 @@ func normalizeWhere(common, where map[string]any) (map[string]any, error) {
 	normalized := make(map[string]any)
 	for key, value := range where {
 		if !isValidSelector(key) {
-			return nil, ex.Newf("unsupported where key %q", key)
+			return nil, newKeyError("", fmt.Sprintf("unsupported where key %q", key), key, whereKeyNames())
 		}
 		switch key {
 		case selFunc, selRecv, selStruct, selStructLiteral, selFunctionCall, selMethodCall, selDirective,
@@ -181,7 +181,8 @@ func normalizeDoSequence(items []any) ([]map[string]any, error) {
 		}
 		for modifierName, modifierRaw := range modifierMap {
 			if !isValidModifier(modifierName) {
-				return nil, ex.Newf("do[%d]: unsupported modifier %q", idx, modifierName)
+				return nil, newKeyError(fmt.Sprintf("do[%d]: ", idx),
+					fmt.Sprintf("unsupported modifier %q", modifierName), modifierName, modifierNames())
 			}
 			modifierFields, hasModifierFields := modifierRaw.(map[string]any)
 			if !hasModifierFields {
@@ -209,7 +210,8 @@ func normalizeDoMap(modifier map[string]any) ([]map[string]any, error) {
 	}
 	for modifierName, modifierRaw := range modifier {
 		if !isValidModifier(modifierName) {
-			return nil, ex.Newf("unsupported modifier %q", modifierName)
+			return nil, newKeyError("", fmt.Sprintf("unsupported modifier %q", modifierName),
+				modifierName, modifierNames())
 		}
 		modifierFields, ok := modifierRaw.(map[string]any)
 		if !ok {

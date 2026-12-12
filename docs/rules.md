@@ -511,6 +511,15 @@ invalid_where_file_shape:
         path: github.com/example/helpers
 ```
 
+Unknown keys are rejected too, at every level of a rule: `where`, `where.file`,
+`signature`, the modifier name, and the fields inside a modifier. The error
+gives the rule name and the line of the key, and suggests a valid key when one
+is a likely typo:
+
+```text
+rule "open_hook": line 7: unknown field "befor"; did you mean "before"?
+```
+
 ---
 
 ## Loading Rules

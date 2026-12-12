@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"go.opentelemetry.io/otelc/tool/ex"
-	"go.yaml.in/yaml/v3"
 )
 
 // InstLitField represents a single field to set on a matched composite literal.
@@ -63,7 +62,7 @@ var typeNamePattern = regexp.MustCompile(`^(.+)\.([^\d\W]\w*)$`)
 // NewInstLitRule loads and validates an InstLitRule from YAML data.
 func NewInstLitRule(data []byte, name string) (*InstLitRule, error) {
 	var r InstLitRule
-	if err := yaml.Unmarshal(data, &r); err != nil {
+	if err := decodeStrict(data, &r); err != nil {
 		return nil, ex.Wrap(err)
 	}
 	if r.Name == "" {

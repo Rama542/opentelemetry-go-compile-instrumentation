@@ -91,7 +91,7 @@ func (f File) Rules() ([]InstRule, error) {
 		}
 		flatRules, err := Normalize(fields)
 		if err != nil {
-			return nil, err
+			return nil, locate(err, entry)
 		}
 		for _, flatFields := range flatRules {
 			raw, marshalErr := yaml.Marshal(flatFields)
@@ -100,7 +100,7 @@ func (f File) Rules() ([]InstRule, error) {
 			}
 			r, ruleErr := newRule(raw, entry.Name, flatFields)
 			if ruleErr != nil {
-				return nil, ruleErr
+				return nil, locate(ruleErr, entry)
 			}
 			if r.GetTarget().IsZero() {
 				return nil, ex.Newf("rule %q has an empty target; target is required", entry.Name)
@@ -115,6 +115,18 @@ func (f File) Rules() ([]InstRule, error) {
 		}
 	}
 	return rules, nil
+}
+
+// locate adds the rule name and, for an unknown key, its line in the rule
+// file to err. Other errors are returned unchanged.
+func locate(err error, entry Entry) error {
+	var ke *keyError
+	if !errors.As(err, &ke) {
+		return err
+	}
+	located := *ke
+	located.Line = keyLine(&entry.Node, ke.Key)
+	return ex.Wrapf(&located, "rule %q", entry.Name)
 }
 
 func newRule(raw []byte, name string, fields map[string]any) (InstRule, error) {
